@@ -1,0 +1,50 @@
+name: Extrair Release para o Repositorio
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extrair:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositorio
+        uses: actions/checkout@v4
+
+      - name: Baixar as 10 partes da release Oi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/release_parts
+          gh release download Oi --dir /tmp/release_parts --pattern "Psych-Engine-0.71h-android-1.1.0*.zip"
+          ls -lh /tmp/release_parts
+
+      - name: Juntar e descompactar os arquivos
+        run: |
+          cat \
+            /tmp/release_parts/Psych-Engine-0.71h-android-1.1.01.zip \
+            /tmp/release_parts/Psych-Engine-0.71h-android-1.1.02.zip \
+            /tmp/release_parts/Psych-Engine-0.71h-android-1.1.03.zip \
+            /tmp/release_parts/Psych-Engine-0.71h-android-1.1.04.zip \
+            /tmp/release_parts/Psych-Engine-0.71h-android-1.1.05.zip \
+            /tmp/release_parts/Psych-Engine-0.71h-android-1.1.06.zip \
+            /tmp/release_parts/Psych-Engine-0.71h-android-1.1.07.zip \
+            /tmp/release_parts/Psych-Engine-0.71h-android-1.1.08.zip \
+            /tmp/release_parts/Psych-Engine-0.71h-android-1.1.09.zip \
+            /tmp/release_parts/Psych-Engine-0.71h-android-1.1.010.zip \
+            > /tmp/combined.zip
+
+          mkdir -p /tmp/extracted
+          unzip -o -q /tmp/combined.zip -d /tmp/extracted
+          cp -a /tmp/extracted/. .
+          rm -rf /tmp/release_parts /tmp/combined.zip /tmp/extracted
+
+      - name: Enviar arquivos para a branch main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Adiciona arquivos descompactados do Psych Engine" || echo "Nada novo para commitar"
+          git push origin main
