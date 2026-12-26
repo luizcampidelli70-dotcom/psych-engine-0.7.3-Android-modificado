@@ -45,6 +45,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "Adiciona arquivos descompactados do Psych Engine" || echo "Nada novo para commitar"
-          git push origin main
+          # A integração não tem permissão para atualizar workflows do repositório.
+          # Mantém os workflows já versionados e não tenta enviar os do arquivo upstream.
+          git add -A -- . ':!.github/workflows/**'
+          git diff --cached --quiet || git commit -m "Adiciona arquivos descompactados do Psych Engine"
+          git push origin HEAD:main
